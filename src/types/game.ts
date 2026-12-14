@@ -11,6 +11,7 @@ export interface BackendCard {
 }
 
 export interface GamePlayer {
+  connected?: boolean
   userId: string
   username: string
   cardCount: number

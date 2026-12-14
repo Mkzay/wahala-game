@@ -40,6 +40,13 @@ export function useGameSocket({
     const requestStateSnapshot = () => {
       socketService.emit('game:state:request', { gameId })
     }
+    let lastForegroundSync = 0
+    const handleForeground = () => {
+      if (document.visibilityState !== 'visible' || !socketService.isConnected() || Date.now() - lastForegroundSync < 4000) return
+      lastForegroundSync = Date.now()
+      requestStateSnapshot()
+    }
+    document.addEventListener('visibilitychange', handleForeground)
 
     const handleConnect = () => {
       setConnected(true)
@@ -61,6 +68,23 @@ export function useGameSocket({
     const handleReward=(payload:{gameId:string;userId:string;xp:number;coins:number})=>{
       if(payload.gameId===gameId && payload.userId===useAuthStore.getState().user?.id)useGameStore.getState().recordRoundReward(payload)
     }
+    const handlePlayerDisconnected = (payload: { gameId: string; playerId: string }) => {
+      const state = useGameStore.getState().gameState
+      if (payload.gameId !== gameId || state?.gameId !== gameId || payload.playerId === useAuthStore.getState().user?.id) return
+      const player = state.players.find(p => p.userId === payload.playerId)
+      if (!player || player.connected === false) return
+      useGameStore.getState().onPlayerDisconnected(payload)
+      toast.warning(`${player.username} left the table or lost connection. Their seat is reserved.`, 'Player disconnected')
+    }
+    const handlePlayerReconnected = (payload: { gameId: string; userId: string }) => {
+      const store = useGameStore.getState()
+      const state = store.gameState
+      if (payload.gameId !== gameId || state?.gameId !== gameId) return
+      const player = state.players.find(p => p.userId === payload.userId)
+      if (!player || player.connected !== false) return
+      store.setGameState({ ...state, players: state.players.map(p => p.userId === payload.userId ? { ...p, connected: true } : p) })
+      if (payload.userId !== useAuthStore.getState().user?.id) toast.info(`${player.username} is back at the table.`, 'Player reconnected')
+    }
 
     const start=()=>{
     if(disposed)return
@@ -71,6 +95,8 @@ export function useGameSocket({
     socketService.on('game:card:played', onCardPlayed)
     socketService.on('game:error', handleGameError)
     socketService.on('round:xp:awarded',handleReward)
+    socketService.on('player:disconnected', handlePlayerDisconnected)
+    socketService.on('player:reconnected', handlePlayerReconnected)
 
     if (socketService.isConnected()) {
       handleConnect()
@@ -85,12 +111,15 @@ export function useGameSocket({
 
     return () => {
       disposed=true
+      document.removeEventListener('visibilitychange', handleForeground)
       socketService.off('connect', handleConnect)
       socketService.off('disconnect', handleDisconnect)
       socketService.off('game:stateSnapshot', applyStateSnapshot)
       socketService.off('game:card:played', onCardPlayed)
       socketService.off('game:error', handleGameError)
       socketService.off('round:xp:awarded',handleReward)
+      socketService.off('player:disconnected', handlePlayerDisconnected)
+      socketService.off('player:reconnected', handlePlayerReconnected)
       // A phase change remounts the hook in the same React commit. Keep that
       // authenticated connection; disconnect only if no next phase takes it over.
       disconnectTimer=setTimeout(()=>{socketService.disconnect();disconnectTimer=null},0)

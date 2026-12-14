@@ -2,6 +2,7 @@ import { useRef, useState, type MouseEvent } from 'react'
 import type { IconName } from '../ui/Icon'
 import { Icon } from '../ui/Icon'
 import { playUiSound } from '../../lib/sound'
+import { useOverlayBack } from '../../hooks/useOverlayBack'
 
 export type ClassName = 'joker' | 'wall' | 'striker' | 'mastermind'
 
@@ -141,6 +142,8 @@ export function AbilitiesPanel({
 }: AbilitiesPanelProps) {
   const modal = useRef<HTMLDialogElement>(null)
   const [choosing, setChoosing] = useState<ClassAbilityInfo | null>(null)
+  const [open, setOpen] = useState(false)
+  useOverlayBack(open, () => { modal.current?.close(); setOpen(false) })
 
   const details = classDetails[classNameType] ?? classDetails.joker
   const ready = isMyTurn && !abilityUsed && !pending
@@ -148,6 +151,7 @@ export function AbilitiesPanel({
   const cast = (abilityId:string,target?:string) => {
     if (!ready) return
     modal.current?.close()
+    setOpen(false)
     setChoosing(null)
     playUiSound('tap')
     onActivateAbility(abilityId,target)
@@ -166,10 +170,10 @@ export function AbilitiesPanel({
     <img alt="" src={'/class-'+classNameType+'.svg'}/>
     <strong>{details.title}</strong>
     <small role="status">{status}</small>
-    <button className="mh-btn" onClick={()=>{setChoosing(null);modal.current?.showModal()}}><Icon name="spark"/>{classNameType} powers
+    <button className="mh-btn" onClick={()=>{setChoosing(null);setOpen(true);modal.current?.showModal()}}><Icon name="spark"/>{classNameType} powers
       <span className="power-status">{pending?'Pending':abilityUsed?'Spent':feedback?'Review':''}</span></button>
-    <dialog ref={modal} aria-label={details.title+' powers'} className="mh-dialog power-dialog">
-      <button className="mh-btn dialog-close" aria-label="Close powers" onClick={()=>modal.current?.close()}><Icon name="close"/></button>
+    <dialog ref={modal} aria-label={details.title+' powers'} className="mh-dialog power-dialog" onClose={()=>setOpen(false)} onCancel={()=>setOpen(false)}>
+      <button className="mh-btn dialog-close" aria-label="Close powers" onClick={()=>{modal.current?.close();setOpen(false)}}><Icon name="close"/></button>
       <h2>{details.title}</h2>
       <p>Choose one power on your turn.</p>
       {feedback && <p role="status">{feedback}</p>}

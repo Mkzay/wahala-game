@@ -5,6 +5,19 @@
 @tailwind utilities;
 
 html, body, #root { min-height: 100%; }
+/* App scroll surfaces must not trigger refresh or drag the page behind them. */
+html { -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
+body { overscroll-behavior: none; }
+button, a, [role='button'] {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+button:active:not(:disabled), a:active, [role='button']:active { filter: brightness(.94); }
+@media (pointer: coarse) {
+  input, textarea, select { font-size: max(16px, 1em); }
+}
 
 body {
   margin: 0;
@@ -35,7 +48,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
 ::-webkit-scrollbar { width: 7px; height: 7px; }
 ::-webkit-scrollbar-track { background: var(--color-bg-2); }
 ::-webkit-scrollbar-thumb { background: var(--color-surface-3); border-radius: 999px; }
-::-webkit-scrollbar-thumb:hover { background: var(--color-orange); }
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar-thumb:hover { background: var(--color-orange); }
+}
 
 @layer utilities {
   .no-scrollbar::-webkit-scrollbar { display: none; }

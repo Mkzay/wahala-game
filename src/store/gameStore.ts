@@ -152,7 +152,7 @@ export const useGameStore = create<GameStore>((set) => ({
           ...state.gameState,
           players: state.gameState.players.map((player) =>
             player.userId === payload.playerId
-              ? { ...player, status: 'spectating' }
+              ? { ...player, connected: false }
               : player,
           ),
         },

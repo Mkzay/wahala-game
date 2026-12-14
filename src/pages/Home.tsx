@@ -49,7 +49,7 @@ export default function Home() {
   const showEmptyState = !isLoading && filteredRooms.length === 0
 
   return (
-    <div className="min-h-screen w-full bg-w-bg text-w-text flex flex-col justify-between select-none">
+    <div data-scene="Home" className="mh-scene min-h-screen w-full bg-w-bg text-w-text flex flex-col justify-between">
       <DashboardNavBar />
 
       <main className="mh-home">

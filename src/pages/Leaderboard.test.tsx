@@ -7,7 +7,7 @@ import Leaderboard from './Leaderboard'
 afterEach(cleanup)
 it('does not present sample players as ranked champions', () => {
   render(<MemoryRouter><Leaderboard /></MemoryRouter>)
-  expect(screen.getByRole('status').textContent).toMatch(/rankings.*unavailable/i)
+  expect(screen.getByRole('heading', { name: /rankings are coming soon/i })).toBeTruthy()
   expect(screen.queryByText(/Mkzay/)).toBeNull()
-  expect(screen.getByRole('textbox', { name: /Filter player/i }).hasAttribute('disabled')).toBe(true)
+  expect(screen.queryByRole('textbox')).toBeNull()
 })

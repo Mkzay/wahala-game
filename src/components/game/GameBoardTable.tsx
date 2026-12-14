@@ -143,7 +143,8 @@ export function GameBoardTable({
             <i key={i} style={{transform:'rotate('+((i-(Math.min(p.cardCount,6)-1)/2)*9)+'deg)'}}/>)}</div>
           <div className="nameplate">
             {p.class && <img alt="" src={'/class-'+p.class.toLowerCase()+'.svg'}/>}
-            <span title={p.username}><strong>{p.username}</strong>{p.status==='active'?p.class:p.status}</span>
+            <span title={p.username}><strong>{p.username}</strong>{p.status==='active'?p.class:p.status}
+              {p.connected === false && <small className="seat-offline">Disconnected</small>}</span>
             <b>{p.cardCount}<small>cards</small></b>
           </div>
           {turn===p && <em>Playing</em>}

@@ -7,13 +7,14 @@ import { chromium } from 'playwright'
 const origin = process.env.WAHALA_LAYOUT_URL || 'http://127.0.0.1:5174'
 const output = new URL('./artifacts/table/', import.meta.url)
 await mkdir(output, { recursive: true })
-const browser = await chromium.launch({ headless: true })
+const browser = await chromium.launch({ headless: true, executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe' })
 try {
   for (const [name, width, height, spectator] of [
     ['phone', 390, 844, false], ['tablet-portrait', 820, 1180, false],
-    ['short-laptop', 1024, 600, false], ['spectator-desktop', 1440, 900, true],
+    ['short-laptop', 1024, 600, false], ['desktop-large-hand', 1440, 900, false],
+    ['short-phone', 390, 667, false], ['landscape-phone', 844, 390, false], ['spectator-desktop', 1440, 900, true],
   ]) {
-    const context = await browser.newContext({ viewport: { width, height }, hasTouch: true })
+    const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 960 })
     const page = await context.newPage()
     await page.goto(origin + '/auth')
     await page.evaluate(async ({ spectator }) => {
@@ -21,17 +22,18 @@ try {
       const { default: { createRoot } } = await import('/node_modules/.vite/deps/react-dom_client.js')
       const { GameBoardTable } = await import('/src/components/game/GameBoardTable.tsx')
       const { GameCard } = await import('/src/components/game/GameCard.tsx')
+      const { HandBrowser } = await import('/src/components/game/HandBrowser.tsx')
       const { AbilitiesPanel } = await import('/src/components/game/AbilitiesPanel.tsx')
       document.getElementById('root').style.display = 'none'
       localStorage.setItem('wahala-sound', 'off')
       const host = document.createElement('div')
       document.body.append(host)
       const players = ['Striker', 'Host', 'Mastermind', 'Wall'].map((username, i) => ({
-        userId: `p${i}`, username, cardCount: 5, status: 'active', class: username.toLowerCase(),
+        userId: `p${i}`, username, cardCount: 5, status: 'active', class: ['striker','joker','mastermind','wall'][i],
         previousClass: null, abilityUsed: false, activeShield: false, comboBoostActive: false,
         cardValueSum: 20, cumulativeScore: 0,
       }))
-      const cards = Array.from({ length: 12 }, (_, i) => ({ id: `c${i}`, suit: 'circle', value: i + 1 }))
+      const cards = Array.from({ length: 30 }, (_, i) => ({ id: `c${i}`, suit: ['circle','triangle','square','cross','star'][i%5], value: i%14 + 1 }))
       createRoot(host).render(h('main', { className: 'match-view' + (spectator ? ' watching' : '') },
         h('header', { className: 'match-hud' },
           h('button', { className: 'mh-btn' }, '←'), h('span', { className: 'mh-logo' }, 'WAHALA!'),
@@ -49,8 +51,8 @@ try {
               classNameType: 'mastermind', abilityUsed: true, isMyTurn: true, onActivateAbility() {},
             })),
           !spectator && h('section', { className: 'rack' },
-            h('div', null, h('strong', null, 'Striker'), 'Your hand · 12'),
-            h('div', { className: 'hand' }, cards.map(card => h(GameCard, { key: card.id, card, size: 'sm' }))),
+            h('div', null, h('strong', null, 'Striker'), 'Your hand · 30'),
+            h(HandBrowser, { cardCount: cards.length }, cards.map(card => h(GameCard, { key: card.id, card, size: 'sm', onClick() {} }))),
             h('div', null, h('small', null, 'Select a card or draw one'))))))
     }, { spectator })
     await page.locator('.pitch').waitFor()
@@ -75,6 +77,24 @@ try {
         }
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
         assert.ok(await hand.evaluate(el => el.scrollLeft > 0), `${name}: touch did not scroll hand`)
+      } else {
+        const next = page.getByRole('button', { name: 'Next cards' })
+        assert.equal(await next.isEnabled(), true)
+        const target = await next.boundingBox()
+        assert.ok(target.width >= 44 && target.height >= 44, 'paging targets must be at least 44px')
+        await next.click()
+        await page.waitForFunction(() => document.querySelector('.hand').scrollLeft > 0)
+        const first = page.locator('.hand .game-card').first()
+        await first.focus()
+        await page.keyboard.press('End')
+        await page.waitForFunction(() => document.activeElement === document.querySelector('.hand .game-card:last-child'))
+        await page.waitForFunction(() => document.querySelector('[aria-label="Next cards"]').disabled)
+        await page.keyboard.press('Home')
+        await page.locator('.hand').evaluate(el => el.scrollTo({left:0,behavior:'instant'}))
+        const hand = page.locator('.hand')
+        await hand.hover()
+        await page.mouse.wheel(0,180)
+        await page.waitForFunction(() => document.querySelector('.hand').scrollLeft > 0)
       }
     }
     await page.screenshot({ path: new URL(`${name}.png`, output).pathname.replace(/^\/(.:\/)/, '$1'), fullPage: true })

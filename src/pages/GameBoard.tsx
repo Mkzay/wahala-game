@@ -16,6 +16,7 @@ import {
   StarSuitGlyph,
 } from '../components/game/GameCard'
 import { GameBoardTable } from '../components/game/GameBoardTable'
+import { HandBrowser } from '../components/game/HandBrowser'
 import { AbilitiesPanel } from '../components/game/AbilitiesPanel'
 import { ConfirmModal } from '../components/ui/ConfirmModal'
 import type { CardType } from '../components/game/GameCard'
@@ -252,13 +253,13 @@ export default function GameBoard() {
         </aside>
         {!isSpectator && <section className="rack">
           <div><strong>{myPlayer.username}</strong><span>Your hand · {myHand.length}</span></div>
-          <div className="hand" aria-label="Your hand">
+          <HandBrowser cardCount={myHand.length}>
             {myHand.map(card=><GameCard key={card.id} card={card} size="sm" isPlayable={isPlayable(card)}
               isSelected={selected===card} isShaking={shakingCardId===card.id}
               onClick={()=>{if(selected===card || !isPlayable(card))handlePlayCard(card)
                 else {playUiSound('slide');setSelectedCardId(card.id)}}}/>)}
             {!myHand.length && <p>Hand empty · Round ending</p>}
-          </div>
+          </HandBrowser>
           <div>{selected && isPlayable(selected) ?
             <button className="mh-btn" onClick={()=>handlePlayCard(selected)}>Play {selected.suit} {selected.value}</button> :
             <small>{reactionPending?'Waiting for penalty response':isMyTurn?'Select a card or draw one':'Opponent’s turn'}</small>}</div>
