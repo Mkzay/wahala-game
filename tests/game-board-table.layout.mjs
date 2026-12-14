@@ -30,6 +30,7 @@ try {
       document.body.append(host)
       const players = ['Striker', 'Host', 'Mastermind', 'Wall'].map((username, i) => ({
         userId: `p${i}`, username, cardCount: 5, status: 'active', class: ['striker','joker','mastermind','wall'][i],
+        connected: i !== 1, reconnectUntilMs: i === 1 ? Date.now() + 60000 : null,
         previousClass: null, abilityUsed: false, activeShield: false, comboBoostActive: false,
         cardValueSum: 20, cumulativeScore: 0,
       }))

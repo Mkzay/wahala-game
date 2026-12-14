@@ -51,6 +51,14 @@ export function GameBoardTable({
   const reactionTarget = players.find(player => player.userId === reactionWindowTargetId)
   const hasAutoDrawn = useRef(false)
   const prevCheckUpUserId = useRef<string | null>(null)
+  const [reconnectClock, setReconnectClock] = useState(Date.now)
+  const hasReconnectWindow = players.some(p => p.connected === false && Boolean(p.reconnectUntilMs) && !p.hasLeft)
+  useEffect(() => {
+    if (!hasReconnectWindow) return
+    setReconnectClock(Date.now())
+    const timer = window.setInterval(() => setReconnectClock(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [hasReconnectWindow])
 
   // Check-Up Tension: detect when any active player drops to 1 card
   const checkUpPlayer = players.find((p) => p.status === 'active' && p.cardCount === 1)
@@ -144,7 +152,9 @@ export function GameBoardTable({
           <div className="nameplate">
             {p.class && <img alt="" src={'/class-'+p.class.toLowerCase()+'.svg'}/>}
             <span title={p.username}><strong>{p.username}</strong>{p.status==='active'?p.class:p.status}
-              {p.connected === false && <small className="seat-offline">Disconnected</small>}</span>
+              {p.hasLeft ? <small className="seat-offline">Left match</small> : p.connected === false && <small className="seat-offline">
+                {p.reconnectUntilMs ? `Reconnect · ${Math.max(0,Math.min(60,Math.ceil((p.reconnectUntilMs-reconnectClock)/1000)))}s` : 'Disconnected'}
+              </small>}</span>
             <b>{p.cardCount}<small>cards</small></b>
           </div>
           {turn===p && <em>Playing</em>}

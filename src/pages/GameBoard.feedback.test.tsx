@@ -6,6 +6,7 @@ import { useGameStore } from '../store/gameStore'
 import { useAuthStore } from '../store/authStore'
 import GameBoard from './GameBoard'
 import type { GameState } from '../types/game'
+import { roomService } from '../services/roomService'
 const wire = vi.hoisted(()=>({emit:vi.fn(),on:vi.fn(),off:vi.fn()}))
 vi.mock('../services/socketService',()=>({socketService:wire}))
 vi.mock('../hooks/useGameSocket',()=>({useGameSocket:()=>({isConnected:true})}))
@@ -14,7 +15,7 @@ vi.mock('../hooks/useWebMcp',()=>({useWebMcp:()=>{}}))
 vi.mock('../lib/sound',()=>({playUiSound:vi.fn()}))
 let state: GameState
 const card={id:'c',number:6,suit:'Triangle',type:'normal'}
-function board(){return render(<MemoryRouter initialEntries={['/game/g/board']}><Routes><Route path="/game/:gameId/board" element={<GameBoard/>}/></Routes></MemoryRouter>)}
+function board(){return render(<MemoryRouter initialEntries={['/game/g/board']}><Routes><Route path="/game/:gameId/board" element={<GameBoard/>}/><Route path="/home" element={<h1>Home destination</h1>}/></Routes></MemoryRouter>)}
 beforeEach(()=>{
   wire.emit.mockClear()
   wire.on.mockClear()
@@ -27,7 +28,7 @@ beforeEach(()=>{
     playerHands:{me:[{...card,id:'mine'}],other:[card]},market:[],discardPile:[card],activeCard:card,declaredSuit:null,activeRules:[],reactionWindow:null,timerSeconds:null,winnerId:null}
   useGameStore.setState({gameState:state,isConnected:true})
 })
-afterEach(cleanup)
+afterEach(()=>{cleanup();vi.restoreAllMocks()})
 it('presents only opponent cards actually revealed in the authorized snapshot',()=>{
   const ui=board()
   expect(within(screen.getByRole('region',{name:/revealed hands/i})).getByLabelText('Triangle 6')).toBeTruthy()
@@ -68,4 +69,24 @@ it('clears a pending power on server rejection without consuming it or a fake co
   fireEvent.click(screen.getByRole('button',{name:/mastermind powers/i}))
   expect(screen.getByRole('button',{name:/^Mind Read/}).hasAttribute('disabled')).toBe(false)
   expect(screen.getAllByText('Not your turn').length).toBeGreaterThan(0)
+})
+it('waits for the authoritative leave response before navigating away',async()=>{
+  let finish!:()=>void
+  const leave=vi.spyOn(roomService,'leaveRoom').mockImplementation(()=>new Promise<void>(resolve=>{finish=resolve}))
+  board()
+  fireEvent.click(screen.getByRole('button',{name:'Leave table'}))
+  expect(screen.getByText(/forfeit/i)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button',{name:'Leave'}))
+  expect(leave).toHaveBeenCalledWith('r')
+  expect(screen.queryByRole('heading',{name:'Home destination'})).toBeNull()
+  await act(async()=>{finish();await Promise.resolve()})
+  expect(screen.getByRole('heading',{name:'Home destination'})).toBeTruthy()
+})
+it('keeps the player at the table if leaving fails',async()=>{
+  vi.spyOn(roomService,'leaveRoom').mockRejectedValue(new Error('Leave request failed'))
+  board()
+  fireEvent.click(screen.getByRole('button',{name:'Leave table'}))
+  await act(async()=>fireEvent.click(screen.getByRole('button',{name:'Leave'})))
+  expect(screen.queryByRole('heading',{name:'Home destination'})).toBeNull()
+  expect(screen.getByRole('dialog',{name:'Leave Table?'})).toBeTruthy()
 })

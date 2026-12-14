@@ -10,6 +10,21 @@ const players: GamePlayer[] = ['Striker', 'Host'].map((username, index) => ({
   cardValueSum: 20, cumulativeScore: 0,
 }))
 
+it('shows the server reconnect deadline counting down without eliminating the player locally',()=>{
+  vi.useFakeTimers()
+  vi.setSystemTime(new Date('2026-12-14T12:00:00Z'))
+  try {
+    const props=tableProps()
+    render(<GameBoardTable {...props} reactionWindowEndsAtMs={null} players={players.map(p=>p.userId==='p2'
+      ? {...p,connected:false,reconnectUntilMs:Date.now()+60000}:p)}/>)
+    expect(screen.getByText(/Reconnect.*60s/)).toBeTruthy()
+    act(()=>vi.advanceTimersByTime(1000))
+    expect(screen.getByText(/Reconnect.*59s/)).toBeTruthy()
+    act(()=>vi.advanceTimersByTime(59000))
+    expect(screen.queryByText('Left match')).toBeNull()
+  } finally { cleanup();vi.useRealTimers() }
+})
+
 function tableProps() {
   return {
     latest: 'Striker played circle 5', penalty: 6, players,

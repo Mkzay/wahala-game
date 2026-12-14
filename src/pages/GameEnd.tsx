@@ -22,8 +22,13 @@ export default function GameEnd() {
   }, [])
 
   const players = gameState?.players ?? []
-  const sortedPlayers = [...players].sort((a, b) => (a.cumulativeScore ?? 0) - (b.cumulativeScore ?? 0))
-  const champion = players.find((p) => p.userId === gameState?.winnerId) ?? sortedPlayers[0]
+  const sortedPlayers = [...players].sort((a, b) => {
+    if (a.userId === gameState?.winnerId) return -1
+    if (b.userId === gameState?.winnerId) return 1
+    return Number(Boolean(a.hasLeft)) - Number(Boolean(b.hasLeft)) || (a.cumulativeScore ?? 0) - (b.cumulativeScore ?? 0)
+  })
+  const departureEnd = gameState?.endReason === 'last_player_remaining'
+  const champion = players.find((p) => p.userId === gameState?.winnerId)
   const isUserChampion = champion?.userId === user?.id
 
   if (!gameState || gameState.status !== 'finished') {
@@ -53,7 +58,7 @@ export default function GameEnd() {
             Parlor <span className="text-[#e8ab32]">Victory Summary</span>
           </h1>
           <p className="text-xs sm:text-sm text-[#c2d6ce] mt-2">
-            Tournament concluded. Final rankings determined by lowest accumulated point load.
+            {departureEnd ? 'Match ended: the last remaining player wins.' : gameState.endReason === 'all_players_left' ? 'Everyone left the match. No winner was declared.' : 'Tournament concluded. Final rankings determined by lowest accumulated point load.'}
           </p>
         </header>
 
@@ -68,13 +73,13 @@ export default function GameEnd() {
                 <img src="/scenes/crown.svg" alt=""/>
               </div>
               <h2 className="font-display text-2xl sm:text-3xl font-black mt-5 text-[#fffdf8]">
-                {champion ? (isUserChampion ? `${champion.username} (You)` : champion.username) : 'Tournament Champion'}
+                {champion ? (isUserChampion ? `${champion.username} (You)` : champion.username) : 'No winner'}
               </h2>
               <p className="text-xs font-display font-black text-[#ea580c] uppercase tracking-wider mt-1.5">
                 {champion?.class ? `Archetype: ${champion.class.toUpperCase()}` : 'GRAND MASTER'}
               </p>
               <p className="mt-3 text-xs text-[#c2d6ce] leading-relaxed">
-                Maintained the lowest final point count ({champion?.cumulativeScore ?? 0} penalty pts) through tactical card play, reaction defense, and decisive execution.
+                {departureEnd ? 'Victory as the last remaining player after the other participants left the match.' : champion ? `Finished with ${champion.cumulativeScore ?? 0} penalty pts.` : 'This match finished without a champion.'}
               </p>
             </div>
 
@@ -98,7 +103,7 @@ export default function GameEnd() {
               <div className="space-y-2.5">
                 {sortedPlayers.map((player, idx) => {
                   const isYou = player.userId === user?.id
-                  const isFirst = idx === 0
+                  const isFirst = player.userId === gameState.winnerId
 
                   return (
                     <article
@@ -125,7 +130,7 @@ export default function GameEnd() {
                             )}
                           </div>
                           <span className="text-[10px] text-[#8ba79e]">
-                            Status: {player.status}
+                            Status: {player.hasLeft ? 'Left match' : player.status}
                           </span>
                         </div>
                       </div>

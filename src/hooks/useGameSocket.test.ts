@@ -35,6 +35,7 @@ it('announces peer departure and return without changing their active status', (
   expect(useToastStore.getState().toasts).toHaveLength(0)
   act(()=>{disconnect({gameId:'g',playerId:'other'});disconnect({gameId:'g',playerId:'other'})})
   expect(useToastStore.getState().toasts).toHaveLength(1)
+  expect(useToastStore.getState().toasts[0].message).toMatch(/60 seconds/i)
   expect(useGameStore.getState().gameState?.players[0]).toMatchObject({connected:false,status:'active',cardCount:4})
   act(()=>reconnect({gameId:'g',userId:'other'}))
   expect(useGameStore.getState().gameState?.players[0].connected).toBe(true)
@@ -50,4 +51,21 @@ it('refreshes authoritative state on foreground without replaying moves and thro
   ui.unmount(); dep.emit.mockClear()
   document.dispatchEvent(new Event('visibilitychange'))
   expect(dep.emit).not.toHaveBeenCalled()
+})
+it('announces an intentional departure once from authoritative snapshots', () => {
+  dep.isConnected.mockReturnValue(true)
+  useAuthStore.setState({ user: { id:'me',username:'Me',email:'me@example.com' } })
+  const state: GameState = {gameId:'g',roomId:'r',mode:'classic',round:1,totalRounds:null,phase:'roundActive',turnPhase:'turnStart',status:'active',
+    currentTurnPlayerId:'me',turnOrder:['me','other'],isClockwise:true,players:[{userId:'other',username:'Tobi',cardCount:2,status:'active',class:'wall',previousClass:null,abilityUsed:false,activeShield:false,comboBoostActive:false,cardValueSum:6,cumulativeScore:0}],
+    playerHands:{},market:[],discardPile:[],activeCard:null,declaredSuit:null,activeRules:[],reactionWindow:null,timerSeconds:null,winnerId:null}
+  useGameStore.getState().setGameState(state)
+  renderHook(()=>useGameSocket({gameId:'g'}))
+  const snapshot = dep.on.mock.calls.find(([name])=>name==='game:stateSnapshot')![1]
+  const next={...state,players:state.players.map(p=>({...p,hasLeft:true,status:'eliminated',connected:false}))}
+  act(()=>{snapshot(next);snapshot(next)})
+  expect(useToastStore.getState().toasts).toHaveLength(1)
+  expect(useToastStore.getState().toasts[0].message).toMatch(/Tobi.*left/i)
+  useGameStore.getState().resetGame();useToastStore.getState().clearToasts()
+  act(()=>snapshot(next))
+  expect(useToastStore.getState().toasts).toHaveLength(0)
 })

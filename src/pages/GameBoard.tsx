@@ -25,6 +25,7 @@ import { playUiSound } from '../lib/sound'
 import type { ClassName } from '../components/game/AbilitiesPanel'
 import { useWebMcp } from '../hooks/useWebMcp'
 import { profileService } from '../services/profileService'
+import { useLeaveTable } from '../hooks/useLeaveTable'
 
 export default function GameBoard() {
   const { gameId = '' } = useParams()
@@ -32,6 +33,7 @@ export default function GameBoard() {
   useGamePhaseRouting()
   useWebMcp({ gameId, enabled: gameId.length > 0 })
   const gameState = useGameStore((s) => s.gameState)
+  const { isLeaving, leaveTable } = useLeaveTable(gameState?.roomId ?? '')
   const isConnected = useGameStore((s) => s.isConnected)
   const user = useAuthStore((s) => s.user)
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null)
@@ -46,7 +48,7 @@ export default function GameBoard() {
   const currentTurnPlayerId = gameState?.currentTurnPlayerId ?? null
   const isMyTurn = currentTurnPlayerId === userId
   const reactionPending = Boolean(gameState?.reactionWindow)
-  const canAct = isMyTurn && !reactionPending && isConnected
+  const canAct = isMyTurn && !reactionPending && isConnected && !isLeaving
   const myPlayer = players.find((p) => p.userId === userId)
   const isSpectator = !myPlayer
   const roundLabel = gameState?.totalRounds
@@ -381,11 +383,17 @@ export default function GameBoard() {
       <ConfirmModal
         open={showLeaveConfirm}
         title="Leave Table?"
-        message="Return to Home and leave this table?"
-        confirmLabel="Leave"
+        message={isSpectator ? 'Stop watching and return to Home?' : 'Leaving forfeits your place in this match. If only one player remains, they win. Otherwise, the others continue.'}
+        confirmLabel={isLeaving ? 'Leaving…' : 'Leave'}
+        busy={isLeaving}
         cancelLabel="Stay"
         variant="warning"
-        onConfirm={() => navigate('/home')}
+        onConfirm={async () => {
+          if (isLeaving) return
+          if (isSpectator) { navigate('/home'); return }
+          try { await leaveTable(); navigate('/home') }
+          catch (error) { toast.error(error instanceof Error ? error.message : 'Could not leave the match. Please retry.', 'Still at the table') }
+        }}
         onCancel={() => setShowLeaveConfirm(false)}
       />
     </main>

@@ -11,6 +11,7 @@ interface ConfirmModalProps {
   variant?: 'danger' | 'warning'
   onConfirm: () => void
   onCancel: () => void
+  busy?: boolean
 }
 
 export function ConfirmModal({
@@ -22,11 +23,12 @@ export function ConfirmModal({
   variant = 'danger',
   onConfirm,
   onCancel,
+  busy = false,
 }: ConfirmModalProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const messageId = useId()
-  useOverlayBack(open, onCancel)
+  useOverlayBack(open, () => { if (!busy) onCancel() })
   useEffect(() => {
     const element = dialog.current
     if (!open || !element) return
@@ -40,8 +42,8 @@ export function ConfirmModal({
 
   return createPortal(
     <dialog ref={dialog} className="confirmation-dialog" aria-labelledby={titleId} aria-describedby={messageId}
-      onCancel={event => { event.preventDefault(); onCancel() }}
-      onClick={event => { if (event.target === event.currentTarget) onCancel() }}>
+      onCancel={event => { event.preventDefault(); if (!busy) onCancel() }}
+      onClick={event => { if (!busy && event.target === event.currentTarget) onCancel() }} aria-busy={busy}>
         <div className="w-full max-w-xs animate-pop-in">
           <div className="rounded-[22px] border-2 border-w-border bg-w-surface p-5 text-center shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-xl">
             <div
@@ -63,6 +65,7 @@ export function ConfirmModal({
               <button
                 type="button"
                 onClick={onCancel}
+                disabled={busy}
                 className="min-h-11 rounded-xl border border-w-border bg-w-surface px-3 py-2.5 text-xs font-bold text-w-text-2 transition hover:border-w-text-2 hover:text-w-text active:scale-[0.97]"
               >
                 {cancelLabel}
@@ -70,6 +73,7 @@ export function ConfirmModal({
               <button
                 type="button"
                 onClick={onConfirm}
+                disabled={busy}
                 className={`min-h-11 rounded-xl px-3 py-2.5 text-xs font-black text-[#fffdf8] transition hover:scale-[1.02] active:scale-[0.97] ${
                   isDanger
                     ? 'bg-w-danger shadow-[0_4px_0_#7f1d1d]'

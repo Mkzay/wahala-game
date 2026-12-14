@@ -6,6 +6,7 @@ import { toast } from '../store/toastStore'
 import { useGameStore } from '../store/gameStore'
 import { useAuthStore } from '../store/authStore'
 import { profileService } from '../services/profileService'
+import type { GameState } from '../types/game'
 
 let disconnectTimer:ReturnType<typeof setTimeout>|null=null
 
@@ -68,13 +69,26 @@ export function useGameSocket({
     const handleReward=(payload:{gameId:string;userId:string;xp:number;coins:number})=>{
       if(payload.gameId===gameId && payload.userId===useAuthStore.getState().user?.id)useGameStore.getState().recordRoundReward(payload)
     }
+    const handleSnapshot = (payload: GameState | { game: GameState }) => {
+      const next = 'game' in payload ? payload.game : payload
+      if (next.gameId !== gameId) return
+      const previous = useGameStore.getState().gameState
+      if (previous?.gameId === gameId) {
+        for (const player of next.players ?? []) {
+          if (player.hasLeft && player.userId !== useAuthStore.getState().user?.id && previous.players.some(p => p.userId === player.userId && !p.hasLeft)) {
+            toast.info(`${player.username} left the match.`, 'Player left')
+          }
+        }
+      }
+      applyStateSnapshot(payload)
+    }
     const handlePlayerDisconnected = (payload: { gameId: string; playerId: string }) => {
       const state = useGameStore.getState().gameState
       if (payload.gameId !== gameId || state?.gameId !== gameId || payload.playerId === useAuthStore.getState().user?.id) return
       const player = state.players.find(p => p.userId === payload.playerId)
       if (!player || player.connected === false) return
       useGameStore.getState().onPlayerDisconnected(payload)
-      toast.warning(`${player.username} left the table or lost connection. Their seat is reserved.`, 'Player disconnected')
+      toast.warning(`${player.username} lost connection. They have 60 seconds to reconnect before forfeiting.`, 'Player disconnected')
     }
     const handlePlayerReconnected = (payload: { gameId: string; userId: string }) => {
       const store = useGameStore.getState()
@@ -82,7 +96,7 @@ export function useGameSocket({
       if (payload.gameId !== gameId || state?.gameId !== gameId) return
       const player = state.players.find(p => p.userId === payload.userId)
       if (!player || player.connected !== false) return
-      store.setGameState({ ...state, players: state.players.map(p => p.userId === payload.userId ? { ...p, connected: true } : p) })
+      store.setGameState({ ...state, players: state.players.map(p => p.userId === payload.userId ? { ...p, connected: true, reconnectUntilMs: null } : p) })
       if (payload.userId !== useAuthStore.getState().user?.id) toast.info(`${player.username} is back at the table.`, 'Player reconnected')
     }
 
@@ -91,7 +105,7 @@ export function useGameSocket({
     socketService.connect(gameId)
     socketService.on('connect', handleConnect)
     socketService.on('disconnect', handleDisconnect)
-    socketService.on('game:stateSnapshot', applyStateSnapshot)
+    socketService.on('game:stateSnapshot', handleSnapshot)
     socketService.on('game:card:played', onCardPlayed)
     socketService.on('game:error', handleGameError)
     socketService.on('round:xp:awarded',handleReward)
@@ -114,7 +128,7 @@ export function useGameSocket({
       document.removeEventListener('visibilitychange', handleForeground)
       socketService.off('connect', handleConnect)
       socketService.off('disconnect', handleDisconnect)
-      socketService.off('game:stateSnapshot', applyStateSnapshot)
+      socketService.off('game:stateSnapshot', handleSnapshot)
       socketService.off('game:card:played', onCardPlayed)
       socketService.off('game:error', handleGameError)
       socketService.off('round:xp:awarded',handleReward)
