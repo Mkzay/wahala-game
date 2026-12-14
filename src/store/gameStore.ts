@@ -16,6 +16,8 @@ type LastGameEvent = keyof GameSocketEvents | null
 export type GamePhase = 'classSelection' | 'board' | 'roundEnd' | 'gameEnd'
 
 export interface GameStore {
+  roundReward: {gameId:string;userId:string;round:number;xp:number;coins:number} | null
+  recordRoundReward: (payload:{gameId:string;userId:string;xp:number;coins:number})=>void
   gameState: GameState | null
   gamePhase: GamePhase
   canAccessGame: boolean
@@ -48,6 +50,11 @@ const phaseMap: Record<string, GamePhase> = {
 }
 
 export const useGameStore = create<GameStore>((set) => ({
+  roundReward: null,
+  recordRoundReward:(payload)=>set(state=>{
+    if(!state.gameState || state.gameState.gameId!==payload.gameId || !Number.isInteger(payload.xp) || !Number.isInteger(payload.coins) || payload.xp<0 || payload.coins<0)return state
+    return {roundReward:{...payload,round:state.gameState.round}}
+  }),
   gameState: null,
   gamePhase: 'board',
   canAccessGame: false,
@@ -178,6 +185,7 @@ export const useGameStore = create<GameStore>((set) => ({
     }),
   resetGame: () =>
     set({
+      roundReward:null,
       gameState: null,
       gamePhase: 'board',
       canAccessGame: false,

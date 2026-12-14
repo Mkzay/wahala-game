@@ -15,7 +15,7 @@ export default function ErrorPage() {
   }
 
   return (
-    <main className="min-h-screen w-full bg-w-bg text-w-text flex items-center justify-center p-6 select-none font-body">
+    <main data-scene="ErrorPage" className="mh-scene min-h-screen w-full bg-w-bg text-w-text flex items-center justify-center p-6 select-none font-body">
       {/* Background patterns */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(45,34,28,0.015)_1px,_transparent_1px),_linear-gradient(90deg,_rgba(45,34,28,0.015)_1px,_transparent_1px)] bg-[size:30px_30px] pointer-events-none" />
       

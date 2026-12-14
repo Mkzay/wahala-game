@@ -72,17 +72,18 @@ export default function Rulebook() {
   const activeSection = displaySections.find((s) => s.key === activeKey) ?? displaySections[0]
 
   return (
-    <div className="min-h-screen w-full bg-w-bg text-w-text flex flex-col justify-between select-none">
+    <div data-scene="Rulebook" className="mh-scene min-h-screen w-full bg-w-bg text-w-text flex flex-col justify-between select-none">
       {/* Desktop & Mobile Header Navigation */}
       <DashboardNavBar />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-24 lg:pb-8 flex flex-col gap-6">
         
         {/* Header Hero Banner */}
-        <header className="game-panel ornate-frame rounded-[32px] border-2 border-[#7a4b2e]/25 bg-[linear-gradient(120deg,#fffdf6_0%,#ffe9bd_54%,#f8ce82_100%)] p-6 sm:p-8 shadow-[0_8px_0_rgba(122,75,46,.16),0_25px_55px_rgba(101,62,33,.16)] relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <header className="mh-cover game-panel ornate-frame rounded-[32px] border-2 border-[#7a4b2e]/25 bg-[linear-gradient(120deg,#fffdf6_0%,#ffe9bd_54%,#f8ce82_100%)] p-6 sm:p-8 shadow-[0_8px_0_rgba(122,75,46,.16),0_25px_55px_rgba(101,62,33,.16)] relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <img className="mh-illustration" alt="" src="/guide.svg"/>
           <div>
             <span className="text-[10px] sm:text-xs font-display font-black uppercase tracking-widest text-w-orange bg-w-orange/10 border border-w-orange/30 px-3 py-1 rounded-full">
-              Official Guidebook 📖
+              Official Guidebook
             </span>
             <h1 className="mt-2 font-display text-2xl sm:text-4xl font-black text-w-text">
               Arena <span className="text-w-orange">Rulebook</span>
@@ -94,7 +95,7 @@ export default function Rulebook() {
 
           <div className="flex gap-2 flex-wrap">
             <span className="text-xs font-display font-bold text-w-yellow bg-w-yellow/10 border border-w-yellow/30 px-3.5 py-2 rounded-xl flex items-center gap-1.5">
-              <span>🃏</span> Whot Card #20 = 20 Pts Penalty
+              <span></span> Whot Card #20 = 20 Pts Penalty
             </span>
           </div>
         </header>

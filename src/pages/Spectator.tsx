@@ -48,10 +48,10 @@ export default function Spectator() {
 
   if (error) {
     return (
-      <div className="min-h-screen w-full felt-table-bg text-[#fffdf8] flex flex-col items-center justify-center p-6 gap-5 select-none">
+      <div data-scene="Spectator" className="mh-scene min-h-screen w-full felt-table-bg text-[#fffdf8] flex flex-col items-center justify-center p-6 gap-5 select-none">
         <div className="rounded-3xl border border-[#e8ab32]/40 bg-[#071d17]/95 p-8 max-w-md text-center shadow-2xl backdrop-blur-xl">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-w-orange to-w-yellow text-2xl font-black text-[#fffdf8] shadow-glow-orange">
-            👁️
+            <img src="/empty-chair.svg" alt=""/>
           </div>
           <h2 className="mt-4 font-display text-lg font-black text-[#e8ab32]">No Active Tournament</h2>
           <p className="mt-2 text-xs text-w-text-2 leading-relaxed">
@@ -62,7 +62,7 @@ export default function Spectator() {
               onClick={() => window.location.reload()}
               className="w-full rounded-xl bg-w-orange px-4 py-3 font-display text-xs font-black text-[#fffdf8] shadow-tactile-sm transition hover:scale-[1.02] active:scale-[0.98]"
             >
-              🔄 Refresh Stream Feed
+               Refresh Stream Feed
             </button>
             <Link
               to="/rooms"
@@ -77,7 +77,7 @@ export default function Spectator() {
   }
 
   return (
-    <div className="min-h-screen w-full felt-table-bg text-[#fffdf8] flex items-center justify-center select-none">
+    <div data-scene="Spectator" className="mh-scene min-h-screen w-full felt-table-bg text-[#fffdf8] flex items-center justify-center select-none">
       <div className="flex items-center gap-3 rounded-2xl border border-[#38bdf8]/40 bg-[#071d17]/95 px-6 py-4 shadow-xl backdrop-blur-md">
         <span className="h-3 w-3 rounded-full bg-[#38bdf8] animate-ping" />
         <p className="font-display text-sm font-bold text-[#38bdf8]">

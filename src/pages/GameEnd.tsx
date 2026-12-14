@@ -26,12 +26,23 @@ export default function GameEnd() {
   const champion = players.find((p) => p.userId === gameState?.winnerId) ?? sortedPlayers[0]
   const isUserChampion = champion?.userId === user?.id
 
+  if (!gameState || gameState.status !== 'finished') {
+    return <main data-scene="GameEnd" className="mh-scene min-h-screen grid place-items-center p-6">
+      <section className="mh-paper max-w-md text-center">
+        <img src="/scenes/crown.svg" alt="" className="h-36 mx-auto"/>
+        <h1>Finalizing results</h1>
+        <p role="status">Finalizing scores and rewards with the server. Standings will appear after confirmation.</p>
+      </section>
+    </main>
+  }
+
   return (
-    <main className="relative min-h-screen w-full felt-table-bg text-[#fffdf8] flex flex-col justify-center px-4 pt-6 pb-24 md:pb-8 select-none">
+    <main data-scene="GameEnd" className="mh-scene relative min-h-screen w-full felt-table-bg text-[#fffdf8] flex flex-col justify-center px-4 pt-6 pb-24 md:pb-8 select-none">
       <div className="table-spotlight absolute inset-0 pointer-events-none" />
 
       <div className="relative z-10 mx-auto w-full max-w-4xl">
-        <header className="text-center mb-8 sm:mb-10">
+        <header className="mh-cover text-center mb-8 sm:mb-10">
+          <img className="mh-illustration" alt="" src="/scenes/crown.svg"/>
           <div className="inline-flex items-center gap-2 rounded-full border border-[#c48d28]/40 bg-[#071d17]/80 px-4 py-1 shadow-sm backdrop-blur-md">
             <span className="h-2 w-2 rounded-full bg-[#e8ab32] animate-ping" />
             <span className="font-display text-[11px] font-black uppercase tracking-widest text-[#e8ab32]">
@@ -54,7 +65,7 @@ export default function GameEnd() {
 
             <div>
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#c48d28]/60 bg-[#c48d28]/20 text-[#e8ab32] text-2xl shadow-[0_0_24px_rgba(232,171,50,0.3)]">
-                🏆
+                <img src="/scenes/crown.svg" alt=""/>
               </div>
               <h2 className="font-display text-2xl sm:text-3xl font-black mt-5 text-[#fffdf8]">
                 {champion ? (isUserChampion ? `${champion.username} (You)` : champion.username) : 'Tournament Champion'}
@@ -78,7 +89,7 @@ export default function GameEnd() {
           </article>
 
           {/* Standings & Actions */}
-          <div className="col-span-1 md:col-span-7 rounded-3xl border border-[#1b3b33] bg-[#071d17]/90 p-6 sm:p-7 shadow-[0_16px_36px_rgba(0,0,0,0.4)] flex flex-col justify-between backdrop-blur-md">
+          <div className="results-standings col-span-1 md:col-span-7 rounded-3xl border border-[#1b3b33] bg-[#071d17]/90 p-6 sm:p-7 shadow-[0_16px_36px_rgba(0,0,0,0.4)] flex flex-col justify-between backdrop-blur-md">
             <div>
               <h3 className="font-display text-xs font-black uppercase tracking-wider text-[#e8ab32] border-b border-[#1b3b33] pb-3 mb-4">
                 Tournament Final Standings

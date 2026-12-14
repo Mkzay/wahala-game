@@ -1,3 +1,4 @@
+import { Icon } from '../components/ui/Icon'
 import { useEffect, useState, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useGameSocket } from '../hooks/useGameSocket'
@@ -19,6 +20,8 @@ export default function RoundEnd() {
 
   const gameState = useGameStore((s) => s.gameState)
   const user = useAuthStore((s) => s.user)
+  const reward = useGameStore(s=>s.roundReward)
+  const confirmedReward = reward?.gameId===gameState?.gameId && reward?.round===gameState?.round && reward?.userId===user?.id ? reward : null
 
   const [countdown, setCountdown] = useState(8)
   const hasEmittedNextRound = useRef(false)
@@ -74,11 +77,12 @@ export default function RoundEnd() {
   const sortedPlayers = [...players].sort((a, b) => (a.cardValueSum ?? 0) - (b.cardValueSum ?? 0))
 
   return (
-    <main className="relative min-h-screen w-full felt-table-bg text-[#fffdf8] flex flex-col justify-center px-4 pt-6 pb-24 md:pb-8 select-none">
+    <main data-scene="RoundEnd" className="mh-scene relative min-h-screen w-full felt-table-bg text-[#fffdf8] flex flex-col justify-center px-4 pt-6 pb-24 md:pb-8 select-none">
       <div className="table-spotlight absolute inset-0 pointer-events-none" />
 
       <div className="relative z-10 mx-auto w-full max-w-4xl">
-        <header className="text-center mb-8">
+        <header className="mh-cover text-center mb-8">
+          <img className="mh-illustration" alt="" src="/scenes/round.svg"/>
           <div className="inline-flex items-center gap-2 rounded-full border border-[#c48d28]/40 bg-[#071d17]/80 px-4 py-1 shadow-sm backdrop-blur-md">
             <span className="h-2 w-2 rounded-full bg-[#ea580c] animate-ping" />
             <span className="font-display text-[11px] font-black uppercase tracking-widest text-[#ea580c]">
@@ -106,7 +110,7 @@ export default function RoundEnd() {
                 <span className="text-[10px] font-black uppercase tracking-widest text-[#e8ab32] px-2.5 py-1 rounded-full bg-[#e8ab32]/10 border border-[#e8ab32]/30">
                   Round Victor
                 </span>
-                <span className="text-xl">🏆</span>
+                <span className="text-xl"></span>
               </div>
 
               <h2 className="font-display text-2xl sm:text-3xl font-black mt-4 text-[#fffdf8]">
@@ -119,7 +123,7 @@ export default function RoundEnd() {
 
               <p className="mt-3 text-xs text-[#c2d6ce] leading-relaxed">
                 {roundWinner?.cardCount === 0
-                  ? '👑 CHECK-UP ACHIEVED! Cleared every card from hand first to take the round clean with 0 penalty points.'
+                  ? ' CHECK-UP ACHIEVED! Cleared every card from hand first to take the round clean with 0 penalty points.'
                   : `Held the lowest remaining penalty load (${roundWinner?.cardValueSum ?? 0} pts) when the market deck was exhausted.`}
               </p>
             </div>
@@ -127,7 +131,7 @@ export default function RoundEnd() {
             <div className="mt-6 border-t border-[#1b3b33] pt-4 flex items-center justify-between">
               <div>
                 <span className="text-[10px] uppercase font-black text-[#8ba79e]">Round Reward</span>
-                <p className="font-display text-xl font-black text-[#e8ab32]">+100 XP · 50 Cowries</p>
+                <p role="status" className="font-display text-sm font-black text-[#e8ab32]">{confirmedReward ? '+'+confirmedReward.xp+' XP · '+confirmedReward.coins+' coins' : 'Rewards pending server confirmation'}</p>
               </div>
               <div className="h-10 w-10 rounded-full border border-[#e8ab32]/40 bg-[#e8ab32]/20 flex items-center justify-center text-[#e8ab32] shadow-sm font-black">
                 ★
@@ -164,7 +168,7 @@ export default function RoundEnd() {
                     >
                       <div className="flex items-center gap-3">
                         <span className="font-display font-black text-xs text-[#8ba79e] w-4">
-                          {isWinner ? '👑' : '•'}
+                          {isWinner ? <Icon name="rank"/> : '•'}
                         </span>
                         <div>
                           <div className="flex items-center gap-1.5">
@@ -214,7 +218,7 @@ export default function RoundEnd() {
               className="mt-6 w-full rounded-2xl bg-gradient-to-r from-[#ea580c] via-[#e8ab32] to-[#ea580c] hover:brightness-110 px-5 py-3.5 font-display text-xs sm:text-sm font-black uppercase tracking-wider text-[#041511] shadow-[0_8px_20px_rgba(234,88,12,0.35)] transition-[transform,filter] active:scale-[0.97]"
             >
               {isFinalRound
-                ? '🏆 View Final Championship Standings'
+                ? ' View Final Championship Standings'
                 : (countdown > 0 ? `Ready for Next Round (Auto in ${countdown}s)` : 'Starting Next Round...')}
             </button>
           </div>

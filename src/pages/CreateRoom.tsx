@@ -1,3 +1,4 @@
+import { Dropdown } from '../components/ui/Dropdown'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { StepperControl } from '../components/ui/StepperControl'
@@ -22,7 +23,7 @@ export default function CreateRoom() {
   const [isLoading, setIsLoading] = useState(false)
 
   const isPublic = visibility === 'public'
-  const isTurnTimerOn = isPublic || turnTimer
+  const isTurnTimerOn = turnTimer
 
   const incrementMaxPlayers = () => setMaxPlayers((value) => Math.min(12, value + 1))
   const decrementMaxPlayers = () => setMaxPlayers((value) => Math.max(2, value - 1))
@@ -68,16 +69,17 @@ export default function CreateRoom() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-w-bg text-w-text flex flex-col justify-between select-none">
+    <div data-scene="CreateRoom" className="mh-scene min-h-screen w-full bg-w-bg text-w-text flex flex-col justify-between select-none">
       <DashboardNavBar />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-24 lg:pb-8 flex flex-col gap-6">
         
         {/* Header Hero Banner */}
-        <header className="game-panel ornate-frame rounded-[32px] border-2 border-[#7a4b2e]/25 bg-[linear-gradient(120deg,#fffdf6_0%,#ffe9bd_54%,#f8ce82_100%)] p-6 sm:p-8 shadow-[0_8px_0_rgba(122,75,46,.16),0_25px_55px_rgba(101,62,33,.16)] relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <header className="mh-cover game-panel ornate-frame rounded-[32px] border-2 border-[#7a4b2e]/25 bg-[linear-gradient(120deg,#fffdf6_0%,#ffe9bd_54%,#f8ce82_100%)] p-6 sm:p-8 shadow-[0_8px_0_rgba(122,75,46,.16),0_25px_55px_rgba(101,62,33,.16)] relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <img className="mh-illustration" alt="" src="/scenes/build.svg"/>
           <div>
             <span className="text-[10px] sm:text-xs font-display font-black uppercase tracking-widest text-w-orange bg-w-orange/15 border border-w-orange/40 px-3.5 py-1 rounded-full shadow-sm">
-              Table Setup ⚔️ Parlor Rules
+              Table Setup  Parlor Rules
             </span>
             <h1 className="font-display text-2xl sm:text-4xl font-black text-w-text mt-2">
               Create <span className="text-w-orange">Battle Room</span>
@@ -93,21 +95,21 @@ export default function CreateRoom() {
               onClick={() => applyPreset('quick1v1')}
               className="rounded-xl border border-w-border bg-w-surface hover:border-w-orange px-3 py-2 text-xs font-display font-bold text-w-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-w-orange"
             >
-              ⚡ 1v1 Duel
+               1v1 Duel
             </button>
             <button
               type="button"
               onClick={() => applyPreset('standard4')}
               className="rounded-xl border border-w-border bg-w-surface hover:border-w-orange px-3 py-2 text-xs font-display font-bold text-w-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-w-orange"
             >
-              👥 4 Players
+               4 Players
             </button>
             <button
               type="button"
               onClick={() => applyPreset('mayhem8')}
               className="rounded-xl border border-w-border bg-w-surface hover:border-w-orange px-3 py-2 text-xs font-display font-bold text-w-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-w-orange"
             >
-              🔥 8 Mayhem
+               8 Mayhem
             </button>
           </div>
         </header>
@@ -135,37 +137,10 @@ export default function CreateRoom() {
 
             <div>
               <span className="mb-2 block text-xs font-bold text-w-text-2">Room Visibility</span>
-              <div className="grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setVisibility('private')
-                      setMaxPlayers(6)
-                    }}
-                  className={`rounded-2xl border px-4 py-3.5 text-xs font-display font-black transition-[colors,border-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-w-orange ${
-                    visibility === 'private'
-                      ? 'border-w-orange bg-w-orange/10 text-w-orange shadow-tactile-sm'
-                      : 'border-w-border bg-w-bg text-w-text-2 hover:border-w-orange/40'
-                  }`}
-                >
-                  🔒 Private Room
-                </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setVisibility('public')
-                      setMaxPlayers(8)
-                      setMode('progression')
-                    }}
-                  className={`rounded-2xl border px-4 py-3.5 text-xs font-display font-black transition-[colors,border-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-w-orange ${
-                    visibility === 'public'
-                      ? 'border-w-orange bg-w-orange/10 text-w-orange shadow-tactile-sm'
-                      : 'border-w-border bg-w-bg text-w-text-2 hover:border-w-orange/40'
-                  }`}
-                >
-                  🌐 Public Room
-                </button>
-              </div>
+              <Dropdown label="Room visibility" value={visibility==='private'?'Private room':'Public room'}>
+                <button type="button" aria-pressed={visibility==='private'} onClick={()=>{setVisibility('private');setMaxPlayers(6)}}>Private room</button>
+                <button type="button" aria-pressed={isPublic} onClick={()=>{setVisibility('public');setMaxPlayers(8);setMode('progression')}}>Public room</button>
+              </Dropdown>
               <p className="mt-2.5 text-[11px] text-w-text-3 leading-relaxed">
                 {visibility === 'private'
                   ? 'Only players with direct room invite codes can search and enter.'
@@ -182,26 +157,10 @@ export default function CreateRoom() {
 
             <div>
               <span className="mb-2 block text-xs font-bold text-w-text-2">Game Mode</span>
-              <div className="grid grid-cols-2 rounded-2xl border border-w-border bg-w-bg p-1.5">
-                <button
-                  type="button"
-                  onClick={() => setMode('classic')}
-                  className={`rounded-xl px-3 py-2.5 text-xs font-display font-black transition-all ${
-                    mode === 'classic' ? 'bg-w-orange text-w-surface shadow-tactile-sm' : 'text-w-text-2 hover:text-w-text'
-                  }`}
-                >
-                  Classic Whot
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMode('progression')}
-                  className={`rounded-xl px-3 py-2.5 text-xs font-display font-black transition-all ${
-                    mode === 'progression' ? 'bg-w-orange text-w-surface shadow-tactile-sm' : 'text-w-text-2 hover:text-w-text'
-                  }`}
-                >
-                  Progression
-                </button>
-              </div>
+              <Dropdown label="Game mode" value={mode==='classic'?'Classic Whot':'Progression'}>
+                <button type="button" aria-pressed={mode==='classic'} onClick={()=>setMode('classic')}>Classic Whot</button>
+                <button type="button" aria-pressed={mode==='progression'} onClick={()=>setMode('progression')}>Progression</button>
+              </Dropdown>
             </div>
 
             {/* Stepper inputs */}
@@ -228,18 +187,17 @@ export default function CreateRoom() {
               <div>
                 <p className="text-xs font-bold text-w-text">20 Second Turn Limit</p>
                 <p className="text-[10px] text-w-text-3 mt-0.5">
-                  {isPublic ? 'Forced enabled for public rooms' : 'Auto-skips idle player turns'}
+                  Auto-skips idle player turns when enabled
                 </p>
               </div>
               <button
                 type="button"
-                role="switch"
+                role="switch" aria-label="20 second turn limit"
                 aria-checked={isTurnTimerOn}
-                disabled={isPublic}
                 onClick={() => setTurnTimer((prev) => !prev)}
                 className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-[colors,box-shadow] duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-w-orange ${
                   isTurnTimerOn ? 'bg-w-orange' : 'bg-w-surface-2'
-                } ${isPublic ? 'cursor-not-allowed opacity-80' : 'cursor-pointer'}`}
+                }`}
               >
                 <span
                   className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-w-text shadow ring-0 transition duration-200 ease-in-out ${

@@ -1,28 +1,31 @@
-@import url('https://fonts.googleapis.com/css2?family=Bungee&family=Karla:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap');
+@font-face{font-family:Lilita;src:url('/lilitaone.ttf');font-display:swap}
+@font-face{font-family:Nunito;src:url('/nunito.ttf');font-display:swap}
 
 :root,
 :root[data-theme='dark'],
 :root[data-theme='light'] {
-  color-scheme: dark;
-  /* Afro-Arcade Neo-Tabletop Deep Malachite Velvet */
-  --color-bg: #051814;
-  --color-bg-2: #09231d;
-  --color-surface: #0e3028;
-  --color-surface-2: #143d34;
-  --color-surface-3: #1a4d42;
-  --color-border: rgba(232, 171, 50, 0.22);
-  --color-border-2: rgba(232, 171, 50, 0.38);
-  --color-border-strong: rgba(232, 171, 50, 0.75);
-  --color-text: #fffdf8;
-  --color-text-2: #ebd9b7;
-  --color-text-3: #9ea8a2;
-
-  /* Lagos Orange & Brushed Brass */
-  --color-orange: #ea580c;
-  --color-orange-2: #f97316;
-  --color-orange-glow: rgba(234, 88, 12, 0.32);
-  --color-yellow: #e8ab32;
-  --color-yellow-glow: rgba(232, 171, 50, 0.36);
+  color-scheme: light;
+  --ink:#36243b;
+  --paper:#fff9e1;
+  --yellow:#ffd43f;
+  --edge:2px solid var(--ink);
+  --lift:0 3px var(--ink);
+  --color-bg:#8eddf1;
+  --color-bg-2:#fff4cf;
+  --color-surface:var(--paper);
+  --color-surface-2:#f7e6bc;
+  --color-surface-3:#c5ac89;
+  --color-border:var(--ink);
+  --color-border-2:#ac9369;
+  --color-border-strong:var(--ink);
+  --color-text:var(--ink);
+  --color-text-2:#49354c;
+  --color-text-3:#604962;
+  --color-orange:var(--yellow);
+  --color-orange-2:#ffb936;
+  --color-yellow:var(--yellow);
+  --color-orange-glow:#36243b21;
+  --color-yellow-glow:#36243b21;
 
   /* Deep Malachite Velvet Felt Table */
   --color-felt: #064e43;
@@ -58,9 +61,9 @@
   --color-danger: #b91c1c;
 
   /* Typography */
-  --font-display: 'Bungee', Impact, sans-serif;
-  --font-body: 'Karla', 'Trebuchet MS', sans-serif;
-  --font-card: 'Bungee', Impact, sans-serif;
+  --font-display: Lilita, sans-serif;
+  --font-body: Nunito, 'Trebuchet MS', sans-serif;
+  --font-card: Lilita, sans-serif;
 
   /* Emil Kowalski Craft Easings */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);

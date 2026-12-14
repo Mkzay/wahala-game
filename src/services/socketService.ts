@@ -5,6 +5,7 @@ import { getAccessToken } from './api'
 
 class LiveSocketService implements ISocketService {
   private socket: Socket | null = null
+  private listeners = new Map<string,Array<{original:unknown;receive:(data:unknown)=>void}>>()
 
   public connect(gameId?: string, roomId?: string): Socket | null {
     if (this.socket) {
@@ -37,11 +38,13 @@ class LiveSocketService implements ISocketService {
       query,
       auth: { token: getAccessToken() },
     })
+    for(const [event,entries] of this.listeners)for(const entry of entries)this.socket.on(event,entry.receive)
 
     return this.socket
   }
 
   public disconnect(): void {
+    this.listeners.clear()
     if (!this.socket) {
       return
     }
@@ -65,12 +68,19 @@ class LiveSocketService implements ISocketService {
   }
 
   public on<T = unknown>(event: string, callback: (data: T) => void): void {
-    if (this.socket) {
-      this.socket.on(event, callback)
-    }
+    const entries=this.listeners.get(event)||[]
+    if(entries.some(entry=>entry.original===callback))return
+    const entry={original:callback,receive:(data:unknown)=>callback(data as T)}
+    entries.push(entry)
+    this.listeners.set(event,entries)
+    this.socket?.on(event,entry.receive)
   }
 
   public off(event: string, callback?: (...args: any[]) => void): void {
+    const entries=this.listeners.get(event)||[]
+    for(const entry of entries)if(!callback||entry.original===callback)this.socket?.off(event,entry.receive)
+    if(callback)this.listeners.set(event,entries.filter(entry=>entry.original!==callback))
+    else this.listeners.delete(event)
     if (this.socket) {
       this.socket.off(event, callback)
     }

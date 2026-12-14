@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="none">
+<g stroke="#36243b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<g stroke="none">
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#93e3ff"/>
+</g>
+<path d="M0 550Q167 220 462 531T1060 480Q1350 215 1600 555V900H0Z" fill="#5fbb93" />
+<path d="M0 690Q180 444 430 650T960 625Q1360 440 1600 670V900H0Z" fill="#8cd456" />
+<g transform="translate(11 284) ">
+<path d="M0 0Q6 -25 40 -20C62 -96 152 -88 167 -34Q215 -55 235 0Z" fill="#fff8d9" />
+</g>
+<g transform="translate(1546 331) scale(-1.48 1.48)">
+<path d="M-10 310Q22 101 0 0Q75 130 32 310Z" fill="#ac5939" />
+<g transform="translate(0 0) rotate(-30)">
+<path d="M0 0Q80 -105 195 4L147 -3 130 -24 128 -2 66 -11Z" fill="#137969" />
+</g>
+<g transform="translate(0 0) rotate(28)">
+<path d="M0 0Q80 -105 195 4L147 -3 130 -24 128 -2 66 -11Z" fill="#8cd456" />
+</g>
+<g transform="translate(0 0) rotate(86)">
+<path d="M0 0Q80 -105 195 4L147 -3 130 -24 128 -2 66 -11Z" fill="#137969" />
+</g>
+<g transform="translate(0 0) rotate(144)">
+<path d="M0 0Q80 -105 195 4L147 -3 130 -24 128 -2 66 -11Z" fill="#8cd456" />
+</g>
+<g transform="translate(0 0) rotate(202)">
+<path d="M0 0Q80 -105 195 4L147 -3 130 -24 128 -2 66 -11Z" fill="#137969" />
+</g>
+<g transform="translate(0 0) rotate(260)">
+<path d="M0 0Q80 -105 195 4L147 -3 130 -24 128 -2 66 -11Z" fill="#8cd456" />
+</g>
+<circle cx="5" cy="5" r="14" fill="#ed773b"/>
+<circle cx="31" cy="9" r="12" fill="#ed773b"/>
+</g>
+<path d="M0 750H1600V900H0Z" fill="#dc9353" />
+<path d="M0 750H1600" fill="none" />
+<path d="M0 782H1600" fill="none" />
+<path d="M0 814H1600" fill="none" />
+<path d="M0 846H1600" fill="none" />
+<path d="M0 878H1600" fill="none" />
+<path d="M0 910H1600" fill="none" />
+<rect x="35" y="0" width="55" height="832" rx="0" fill="#a94f38"/>
+<rect x="1505" y="0" width="55" height="832" rx="0" fill="#a94f38"/>
+<path d="M0 147Q281 437 690 87M906 89Q1307 327 1600 156" fill="none" />
+<circle cx="38" cy="184" r="24" fill="#c33836"/>
+<circle cx="132" cy="240" r="24" fill="#ffce36"/>
+<circle cx="223" cy="262" r="24" fill="#c33836"/>
+<circle cx="1390" cy="224" r="24" fill="#ffce36"/>
+<circle cx="1498" cy="202" r="24" fill="#c33836"/>
+<circle cx="1582" cy="164" r="24" fill="#ffce36"/>
+</g>
+</svg>

@@ -1,3 +1,4 @@
+import { Icon } from '../components/ui/Icon'
 import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useGameStore } from '../store/gameStore'
@@ -30,6 +31,7 @@ export default function Auth() {
   const [showPassword, setShowPassword] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
+  const [showRecoveryHelp, setShowRecoveryHelp] = useState(false)
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -61,112 +63,17 @@ export default function Auth() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-w-bg text-w-text grid grid-cols-1 lg:grid-cols-12">
-      
-      {/* Left Column: Brand Showcase (Laptop/Desktop only - occupies 7 cols) */}
-      <section className="hidden lg:flex lg:col-span-7 bg-w-bg border-r border-w-border relative flex-col justify-between p-12 overflow-hidden select-none">
-        {/* Floating grid pattern */}
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(45,34,28,0.015)_1px,_transparent_1px),_linear-gradient(90deg,_rgba(45,34,28,0.015)_1px,_transparent_1px)] bg-[size:30px_30px]" />
-        
-        {/* Floating cards decoration */}
-        <div className="absolute top-1/4 right-10 opacity-60 transform rotate-12 scale-110 pointer-events-none">
-          <div className="w-28 h-40 border-2 border-w-warrior/40 rounded-xl bg-gradient-to-br from-w-surface to-w-surface-2 shadow-tactile-md flex flex-col justify-between p-3">
-            <span className="font-display font-black text-sm text-w-warrior">J</span>
-            <div className="flex-1 flex items-center justify-center text-w-warrior">
-              <svg className="h-10 w-10 fill-current" viewBox="0 0 24 24">
-                <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM13 17H11V15H13V17ZM13 13H11V7H13V13Z" />
-              </svg>
-            </div>
-            <span className="font-display font-black text-sm text-w-warrior transform rotate-180">J</span>
-          </div>
-        </div>
-
-        <div className="absolute bottom-1/4 left-10 opacity-60 transform -rotate-12 scale-90 pointer-events-none">
-          <div className="w-24 h-36 border-2 border-w-support/40 rounded-xl bg-gradient-to-br from-w-surface to-w-surface-2 shadow-tactile-md flex flex-col justify-between p-3">
-            <span className="font-display font-black text-xs text-w-support">W</span>
-            <div className="flex-1 flex items-center justify-center text-w-support">
-              <svg className="h-8 w-8 fill-current" viewBox="0 0 24 24">
-                <path d="M12 2C6.48 2 2 6.48 2 12V17L12 22L22 17V12C22 6.48 17.52 2 12 2ZM12 19.8L5.5 16.6V12.8L12 15.6L18.5 12.8V16.6L12 19.8Z" />
-              </svg>
-            </div>
-            <span className="font-display font-black text-xs text-w-support transform rotate-180">W</span>
-          </div>
-        </div>
-
-        {/* Top Info */}
-        <div className="relative flex items-center gap-2">
-          <span className="font-display text-lg font-black tracking-widest text-w-orange">WAHALA</span>
-          <span className="h-4 w-px bg-w-border" />
-          <span className="text-[9px] uppercase font-bold text-w-text-3 tracking-widest">Naija Whot Unleashed</span>
-        </div>
-
-        {/* Core Hero Content */}
-        <div className="relative max-w-lg my-auto">
-          <span className="text-xs font-display font-bold uppercase tracking-widest text-w-orange block">
-            The Rules Have Changed
-          </span>
-          <h1 className="mt-2 font-display text-4xl xl:text-5xl font-black leading-tight">
-            Every round,<br />
-            <span className="text-w-orange">new</span> <span className="text-w-yellow">trouble.</span>
-          </h1>
-          <p className="mt-4 text-sm text-w-text-2 leading-relaxed">
-            Wahala is a real-time multiplayer card game reimagining the classic Naija Whot with active character classes, stackable abilities, and dynamic round rules. Play as a Warrior, Support, Trickster, Mystic, Royal, or Rogue and dominate the table.
-          </p>
-
-          <div className="mt-8 grid grid-cols-2 gap-4">
-            <div className="p-4 rounded-xl border border-w-border bg-w-surface/50 backdrop-blur-sm">
-              <h4 className="font-display text-xs font-bold text-w-trickster uppercase">6 Character Classes</h4>
-              <p className="text-[11px] text-w-text-2 mt-1">Unique passive buffs and game-changing active moves.</p>
-            </div>
-            <div className="p-4 rounded-xl border border-w-border bg-w-surface/50 backdrop-blur-sm">
-              <h4 className="font-display text-xs font-bold text-w-warrior uppercase">Dynamic Board Rules</h4>
-              <p className="text-[11px] text-w-text-2 mt-1">Trigger events to alter gameplay limits on the fly.</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Footer info */}
-        <div className="relative text-xs text-w-text-3 font-medium">
-          © 2026 Wahala Entertainment. Created for next-gen card gaming.
-        </div>
-      </section>
-
-      {/* Right Column: Form Panel (cols 5 on desktop) */}
-      <section className="relative col-span-1 lg:col-span-5 flex flex-col justify-center px-6 py-12 lg:p-16 overflow-y-auto h-full">
-        {/* Mobile-only floating card decorations (hidden on desktop where the left panel has them) */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none lg:hidden" aria-hidden="true">
-          <div className="absolute -top-4 -right-6 opacity-[0.07] transform rotate-[18deg] scale-90">
-            <div className="w-24 h-36 border-2 border-w-warrior/60 rounded-xl bg-gradient-to-br from-w-surface to-w-surface-2 flex flex-col justify-between p-2.5">
-              <span className="font-display font-black text-xs text-w-warrior">J</span>
-              <div className="flex-1 flex items-center justify-center text-w-warrior">
-                <svg className="h-8 w-8 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM13 17H11V15H13V17ZM13 13H11V7H13V13Z" /></svg>
-              </div>
-              <span className="font-display font-black text-xs text-w-warrior transform rotate-180">J</span>
-            </div>
-          </div>
-          <div className="absolute bottom-24 -left-4 opacity-[0.07] transform -rotate-[14deg] scale-75">
-            <div className="w-20 h-30 border-2 border-w-support/60 rounded-xl bg-gradient-to-br from-w-surface to-w-surface-2 flex flex-col justify-between p-2">
-              <span className="font-display font-black text-[10px] text-w-support">W</span>
-              <div className="flex-1 flex items-center justify-center text-w-support">
-                <svg className="h-6 w-6 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12V17L12 22L22 17V12C22 6.48 17.52 2 12 2ZM12 19.8L5.5 16.6V12.8L12 15.6L18.5 12.8V16.6L12 19.8Z" /></svg>
-              </div>
-              <span className="font-display font-black text-[10px] text-w-support transform rotate-180">W</span>
-            </div>
-          </div>
-          <div className="absolute top-1/2 -right-3 opacity-[0.05] transform rotate-[8deg] scale-[0.65]">
-            <div className="w-20 h-30 border-2 border-w-orange/60 rounded-xl bg-gradient-to-br from-w-surface to-w-surface-2 flex flex-col justify-between p-2">
-              <span className="font-display font-black text-[10px] text-w-orange">5</span>
-              <div className="flex-1 flex items-center justify-center text-w-orange">
-                <svg className="h-6 w-6 fill-current" viewBox="0 0 24 24"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" /></svg>
-              </div>
-              <span className="font-display font-black text-[10px] text-w-orange transform rotate-180">5</span>
-            </div>
-          </div>
-        </div>
+    <div className="mh-auth">
+      <header className="auth-brand">
+        <img src="/class-joker.svg" alt=""/>
+        <div><h1 className="mh-logo">WAHALA!</h1><p>Naija Whot Unleashed</p></div>
+        <img src="/class-striker.svg" alt=""/>
+      </header>
+      <section className="mh-paper">
         <div className="w-full max-w-sm mx-auto relative">
           
           {/* Header */}
-          <header className="mb-6 text-center lg:text-left">
+          <header className="mb-3 text-center">
             <h2 className="font-display text-2xl font-black text-w-text">
               {activeTab === 'signin' ? 'Welcome back' : 'Create account'}
             </h2>
@@ -238,7 +145,7 @@ export default function Auth() {
               <input
                 type="email"
                 name="email"
-                placeholder="e.g. mkzay@gmail.com"
+                placeholder="you@example.com"
                 autoComplete="email"
                 spellCheck={false}
                 value={email}
@@ -284,10 +191,18 @@ export default function Auth() {
               <div className="text-right">
                 <button
                   type="button"
+                  onClick={() => setShowRecoveryHelp(true)}
+                  aria-expanded={showRecoveryHelp}
+                  aria-controls="password-recovery-help"
                   className="text-[11px] font-semibold text-w-warrior hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-w-warrior rounded"
                 >
                   Forgot password?
                 </button>
+                {showRecoveryHelp && (
+                  <p id="password-recovery-help" role="status" className="mt-2 text-left text-xs text-w-text-2">
+                    Password recovery is currently unavailable. No reset email has been sent. If you remember your password, you can still sign in below.
+                  </p>
+                )}
               </div>
             )}
 
@@ -357,7 +272,7 @@ export default function Auth() {
                 }}
                 className="w-full rounded-xl bg-gradient-to-r from-w-yellow/90 to-w-orange px-4 py-3 font-display text-xs font-black text-[#fffdf8] shadow-tactile-sm transition-transform duration-150 hover:scale-[1.01] active:scale-[0.98] flex items-center justify-center gap-2"
               >
-                👁️ Instant Spectator Access (1-Click)
+                <Icon name="eye"/> Watch a live match
               </button>
             </div>
           )}

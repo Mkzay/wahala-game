@@ -21,6 +21,9 @@ let sharedAudioContext: AudioContext | null = null
 
 const getAudioContext = (): AudioContext | null => {
   if (typeof window === 'undefined') return null
+  // Do not trigger autoplay-policy errors from initial snapshots or mount effects.
+  // A real interaction unlocks audio; subsequent game events may then play it.
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return null
   if (!sharedAudioContext) {
     const AudioContextClass =
       window.AudioContext ||

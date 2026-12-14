@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="none">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ffa6a2"/><stop offset="1" stop-color="#ffedac"/></linearGradient>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#ade9df"/><stop offset="1" stop-color="#469ec5"/></linearGradient>
+<pattern id="w" width="116" height="52" patternUnits="userSpaceOnUse"><path d="M0 9h48m13 0h13m-46 26h9m30 0h39" stroke="#fff4c7" stroke-linecap="round" stroke-width="4"/></pattern>
+<g id="bridge" fill="none" stroke="#a9516a"><path d="M0 357 310 349 312 112 330 350 740 335M300 350l12-238 12 239M309 345v50m16-50v50" stroke-width="6"/>
+<path d="M22 356 312 120 622 340M78 356 312 132 563 340M129 356 312 144 512 340M177 356 312 156 465 340M218 356 312 168 418 342M251 356 312 180 383 345" stroke-width="2"/></g>
+<g id="boat"><path fill="#914268" d="M0 0q80 10 144-13l-26 31H24Z"/><path fill="#ffba39" d="M7 4q60 8 130-11l-8 10Q70 15 14 10Z"/><path fill="#fff2cd" d="M64-8h-50l54-88Zm10-62 36 58-36 4Z"/><path stroke="#75416c" stroke-width="4" d="M69 4v-99"/></g>
+<g id="leaf"><path fill="#245c73" d="M0 0Q77-51 85-169 2-141-2-89L19-107-3-71Z"/><path d="M0 0 63-136" stroke="#70c3ab" stroke-width="3"/></g>
+<g id="corner"><use href="#leaf" transform="rotate(-23) scale(2)"/><use href="#leaf" transform="rotate(27) scale(1.6)"/><use href="#leaf" transform="rotate(50) scale(2.1)"/><g transform="translate(119 -70)" fill="#ed5668"><path id="p" d="M0 5C-97-87 82-93 0 5"/><use href="#p" transform="rotate(72)"/><use href="#p" transform="rotate(144)"/><use href="#p" transform="rotate(216)"/><use href="#p" transform="rotate(288)"/><circle r="16" fill="#ffd160"/></g></g>
+</defs>
+<rect width="1440" height="400" fill="url(#sky)"/><circle cx="1090" cy="235" r="127" fill="#fff2b0"/>
+<g stroke="#fff1cd" stroke-linecap="round" stroke-width="9"><path d="M0 122h155m-80 21h175m650-14h208m146 65h186M420 73h75"/></g>
+<path fill="#df8385" d="M0 340h50v-42h19v32h45v-20h60v24h73v-41h23v41h779v-54h28v41h73v-96h41v63h37v-44h49v65h14V186h43v118h25v-92h53v100h78v95H0Z"/>
+<use href="#bridge"/><path d="M0 381q124-23 317 2t399-27q387-72 724-10v70H0Z" fill="#814561"/>
+<rect y="396" width="1440" height="504" fill="url(#water)"/><rect y="396" width="1440" height="504" fill="url(#w)" opacity=".5"/>
+<use href="#boat" transform="translate(1253 538)"/><use href="#boat" transform="translate(28 510) scale(.65)"/>
+<path d="M912 106q20-4 31 11 3-18 23-26m-80 48q18-3 24 7 4-14 16-17M450 151q22-3 31 9 7-13 23-16" fill="none" stroke="#613451" stroke-width="5" stroke-linecap="round"/>
+<use href="#corner" y="900"/><use href="#corner" transform="translate(1440 900) scale(-1 1)"/>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="200" viewBox="0 0 144 200">
+<defs><pattern id="cloth" width="36" height="40" patternUnits="userSpaceOnUse">
+<rect width="36" height="40" fill="#bf3021"/>
+<path fill="#ee5734" d="M0 20 18 0 36 20 18 40Z"/>
+<path fill="none" stroke="#ff9962" stroke-width="2" d="m6 20 12-13 12 13-12 13Z"/>
+<path fill="#a72125" d="m12 20 6-7 6 7-6 7Z"/>
+<path stroke="#ffc17e" stroke-width="2" d="m0 6 4-5m28 0 4 5M0 34l4 5m28 0 4-5"/>
+</pattern></defs>
+<rect width="144" height="200" fill="url(#cloth)"/>
+<rect x="6" y="6" width="132" height="188" rx="10" stroke="#ffe5a2" stroke-width="3" fill="none"/>
+<path d="m72 16 65 84-65 84L7 100Z" fill="#96202a" stroke="#ffd26a" stroke-width="2"/>
+</svg>

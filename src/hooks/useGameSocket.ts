@@ -3,6 +3,11 @@ import { socketService } from '../services/socketService'
 import { useGameState } from './useGameState'
 import { devLog } from '../store/devLogStore'
 import { toast } from '../store/toastStore'
+import { useGameStore } from '../store/gameStore'
+import { useAuthStore } from '../store/authStore'
+import { profileService } from '../services/profileService'
+
+let disconnectTimer:ReturnType<typeof setTimeout>|null=null
 
 interface UseGameSocketOptions {
   gameId: string
@@ -29,7 +34,8 @@ export function useGameSocket({
       return
     }
 
-    socketService.connect(gameId)
+    if(disconnectTimer){clearTimeout(disconnectTimer);disconnectTimer=null}
+    let disposed=false
 
     const requestStateSnapshot = () => {
       socketService.emit('game:state:request', { gameId })
@@ -52,24 +58,42 @@ export function useGameSocket({
         toast.error(payload.message, 'Move Rejected')
       }
     }
+    const handleReward=(payload:{gameId:string;userId:string;xp:number;coins:number})=>{
+      if(payload.gameId===gameId && payload.userId===useAuthStore.getState().user?.id)useGameStore.getState().recordRoundReward(payload)
+    }
 
+    const start=()=>{
+    if(disposed)return
+    socketService.connect(gameId)
     socketService.on('connect', handleConnect)
     socketService.on('disconnect', handleDisconnect)
     socketService.on('game:stateSnapshot', applyStateSnapshot)
     socketService.on('game:card:played', onCardPlayed)
     socketService.on('game:error', handleGameError)
+    socketService.on('round:xp:awarded',handleReward)
 
     if (socketService.isConnected()) {
       handleConnect()
     }
+    }
+    // The existing HTTP interceptor refreshes expired sessions. No token/password
+    // rules are duplicated in the socket layer.
+    if(socketService.isConnected())start()
+    else void profileService.getMyProfile().then(start).catch(()=>{
+      if(!disposed){setConnected(false);toast.error('Unable to restore the session. Retry from the table or sign in again.','Connection unavailable')}
+    })
 
     return () => {
+      disposed=true
       socketService.off('connect', handleConnect)
       socketService.off('disconnect', handleDisconnect)
       socketService.off('game:stateSnapshot', applyStateSnapshot)
       socketService.off('game:card:played', onCardPlayed)
       socketService.off('game:error', handleGameError)
-      socketService.disconnect()
+      socketService.off('round:xp:awarded',handleReward)
+      // A phase change remounts the hook in the same React commit. Keep that
+      // authenticated connection; disconnect only if no next phase takes it over.
+      disconnectTimer=setTimeout(()=>{socketService.disconnect();disconnectTimer=null},0)
     }
   }, [
     enabled,

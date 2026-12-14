@@ -6,15 +6,15 @@ import { EmptyRoomsState } from '../components/lobby/EmptyRoomsState'
 import { useRooms } from '../hooks/useRooms'
 
 export default function RoomBrowser() {
-  const { rooms, isLoading, searchTerm, setSearchTerm, filter, setFilter, refetch } = useRooms()
+  const { rooms, error, isLoading, searchTerm, setSearchTerm, filter, setFilter, refetch } = useRooms()
 
   const filtered = useMemo(
     () =>
       rooms.filter((room) => {
         const matchesFilter =
           filter === 'all' ||
-          (filter === ('waiting' as any) && room.status === 'waiting') ||
-          (filter === ('in_progress' as any) && room.status === 'in_progress')
+          (filter === 'waiting' && room.status === 'waiting') ||
+          (filter === 'in_progress' && room.status === 'in_progress')
         return matchesFilter
       }),
     [rooms, filter],
@@ -23,16 +23,17 @@ export default function RoomBrowser() {
   const showEmptyState = !isLoading && filtered.length === 0
 
   return (
-    <div className="min-h-screen w-full bg-w-bg text-w-text flex flex-col justify-between select-none">
+    <div data-scene="RoomBrowser" className="mh-scene min-h-screen w-full bg-w-bg text-w-text flex flex-col justify-between select-none">
       <DashboardNavBar />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-24 lg:pb-8 flex flex-col gap-6">
-        
+
         {/* Header Hero Banner */}
-        <header className="game-panel ornate-frame rounded-[32px] border-2 border-[#7a4b2e]/25 bg-[linear-gradient(120deg,#fffdf6_0%,#ffe9bd_54%,#f8ce82_100%)] p-6 sm:p-8 shadow-[0_8px_0_rgba(122,75,46,.16),0_25px_55px_rgba(101,62,33,.16)] relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <header className="mh-cover game-panel ornate-frame rounded-[32px] border-2 border-[#7a4b2e]/25 bg-[linear-gradient(120deg,#fffdf6_0%,#ffe9bd_54%,#f8ce82_100%)] p-6 sm:p-8 shadow-[0_8px_0_rgba(122,75,46,.16),0_25px_55px_rgba(101,62,33,.16)] relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <img className="mh-illustration" alt="" src="/scenes/market.svg"/>
           <div>
             <span className="text-[10px] sm:text-xs font-display font-black uppercase tracking-widest text-w-orange bg-w-orange/15 border border-w-orange/40 px-3.5 py-1 rounded-full shadow-sm">
-              Live Parlor Lobbies 🃏 Open Tables
+              Live Parlor Lobbies  Open Tables
             </span>
             <h1 className="font-display text-2xl sm:text-4xl font-black text-w-text mt-2">
               Arena <span className="text-w-orange">Browser</span>
@@ -53,7 +54,7 @@ export default function RoomBrowser() {
               </svg>
               Refresh
             </button>
-            
+
             <Link
               to="/rooms/create"
               className="rounded-xl bg-w-orange hover:bg-w-orange/95 px-5 py-2.5 text-xs font-display font-bold text-w-text shadow-tactile-md flex items-center gap-2 transition-[transform,background-color] hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-w-orange"
@@ -88,6 +89,7 @@ export default function RoomBrowser() {
               <button
                 key={key}
                 type="button"
+                aria-pressed={filter===key}
                 onClick={() => setFilter(key)}
                 className={`whitespace-nowrap rounded-xl border px-3.5 py-2 text-xs font-display font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-w-orange ${
                   filter === key ? 'border-w-orange bg-w-orange/10 text-w-orange shadow-tactile-sm' : 'border-w-border bg-w-bg text-w-text-2 hover:text-w-text'
@@ -122,10 +124,12 @@ export default function RoomBrowser() {
               </svg>
               <p className="mt-2 text-xs text-w-text-2 font-medium">Scanning active arenas…</p>
             </div>
+          ) : error ? (
+            <div role="alert">Couldn't load rooms. <button className="mh-btn" onClick={refetch}>Retry</button></div>
           ) : showEmptyState ? (
             <EmptyRoomsState />
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="room-results">
               {filtered.map((room) => (
                 <Link
                   key={room.id}

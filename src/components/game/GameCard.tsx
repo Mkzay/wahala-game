@@ -1,6 +1,25 @@
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react'
 
 export type CardSuit = 'circle' | 'triangle' | 'star' | 'cross' | 'square' | 'whot'
+
+const faces: Record<CardSuit, string> = {
+  circle: 'M50 7a43 43 0 1 1-.1 0Z',
+  triangle: 'M50 6 96 90H4Z',
+  star: 'm50 3 14 29 32 6-23 23 5 33-28-15-29 15 5-33L4 38l32-6Z',
+  square: 'M10 10h80v80H10z',
+  cross: 'M34 6h32v28h28v32H66v28H34V66H6V34h28z',
+  whot: 'M50 3 95 50 50 97 5 50Z',
+}
+
+function Face({suit, detail=false}: {suit: CardSuit; detail?: boolean}) {
+  return <svg viewBox="0 0 100 100" aria-hidden="true">
+    <path fill="currentColor" d={faces[suit]}/>
+    {detail && <>
+      <path fill="none" stroke="#fff3cf" strokeWidth="3" transform="translate(15 15) scale(.7)" d={faces[suit]}/>
+      <path fill="#ffd77a" d="M50 32Q51 47 67 50 51 53 50 68 47 53 33 50 47 47 50 32Z"/>
+    </>}
+  </svg>
+}
 export interface CardType { id: string; suit: CardSuit; value: number }
 
 interface GameCardProps extends HTMLAttributes<HTMLDivElement> {
@@ -94,12 +113,12 @@ export const suitMeta: Record<
   CardSuit,
   { label: string; glyph: (size?: number, className?: string) => ReactNode; color: string; css: string }
 > = {
-  circle: { label: 'Circle', glyph: (s, c) => <CircleSuitGlyph size={s} className={c} />, color: '#059669', css: 'card-circle' },
-  triangle: { label: 'Triangle', glyph: (s, c) => <TriangleSuitGlyph size={s} className={c} />, color: '#0284c7', css: 'card-triangle' },
-  cross: { label: 'Cross', glyph: (s, c) => <CrossSuitGlyph size={s} className={c} />, color: '#e11d48', css: 'card-cross' },
-  square: { label: 'Square', glyph: (s, c) => <SquareSuitGlyph size={s} className={c} />, color: '#7c3aed', css: 'card-square' },
-  star: { label: 'Star', glyph: (s, c) => <StarSuitGlyph size={s} className={c} />, color: '#d97706', css: 'card-star' },
-  whot: { label: 'Whot', glyph: (s, c) => <WhotSuitGlyph size={s} className={c} />, color: '#ea580c', css: 'card-whot' },
+  circle: { label: 'Circle', glyph: (s, c) => <CircleSuitGlyph size={s} className={c} />, color: '#17674a', css: 'card-circle' },
+  triangle: { label: 'Triangle', glyph: (s, c) => <TriangleSuitGlyph size={s} className={c} />, color: '#174fc2', css: 'card-triangle' },
+  cross: { label: 'Cross', glyph: (s, c) => <CrossSuitGlyph size={s} className={c} />, color: '#8c431f', css: 'card-cross' },
+  square: { label: 'Square', glyph: (s, c) => <SquareSuitGlyph size={s} className={c} />, color: '#67409b', css: 'card-square' },
+  star: { label: 'Star', glyph: (s, c) => <StarSuitGlyph size={s} className={c} />, color: '#bf3021', css: 'card-star' },
+  whot: { label: 'Whot', glyph: (s, c) => <WhotSuitGlyph size={s} className={c} />, color: '#85283d', css: 'card-whot' },
 }
 
 export function getCardActionCaption(suit: CardSuit, value: number): string {
@@ -126,8 +145,6 @@ export function GameCard({
   const meta = suitMeta[card.suit] ?? suitMeta.whot
   const valueLabel = card.suit === 'whot' || card.value >= 20 ? 'W' : String(card.value)
   const sizeClass = { sm: 'game-card-sm', md: 'game-card-md', lg: 'game-card-lg' }[size]
-  const glyphSize = { sm: 26, md: 44, lg: 58 }[size]
-  const cornerIconSize = { sm: 10, md: 12, lg: 15 }[size]
   const actionCaption = getCardActionCaption(card.suit, card.value)
 
   if (isFlipped) {
@@ -148,50 +165,54 @@ export function GameCard({
 
   return (
     <div
-      role="img"
-      tabIndex={isPlayable ? 0 : -1}
+      role={onClick?'button':'img'}
+      aria-pressed={onClick?isSelected:undefined}
+      aria-disabled={onClick?!isPlayable:undefined}
+      tabIndex={onClick?0:undefined}
       aria-label={`${meta.label} ${card.value}`}
       className={`game-card ${meta.css} ${sizeClass} ${isPlayable ? 'is-playable' : 'is-not-playable'} ${
         isSelected ? 'is-selected' : ''
       } ${isShaking ? 'animate-nod-shake' : ''} ${className}`}
       style={{ '--suit-color': meta.color } as CSSProperties}
       onClick={(event) => {
+        if (!onClick)return
         if (!isPlayable) {
           const target = event.currentTarget
           target.classList.remove('animate-nod-shake')
           void target.offsetWidth
           target.classList.add('animate-nod-shake')
           window.setTimeout(() => target.classList.remove('animate-nod-shake'), 450)
+          onClick(event)
           return
         }
         onClick?.(event)
       }}
       onKeyDown={(event) => {
-        if ((event.key === 'Enter' || event.key === ' ') && isPlayable) {
+        if ((event.key === 'Enter' || event.key === ' ') && onClick) {
           event.preventDefault()
-          onClick?.(event as any)
+          event.currentTarget.click()
         }
       }}
       {...props}
     >
       <div className="card-corner card-corner-top">
         <strong>{valueLabel}</strong>
-        <span>{meta.glyph(cornerIconSize)}</span>
+        <span><Face suit={card.suit}/></span>
       </div>
 
       <div className="card-art">
-        <div className="card-art-halo" />
-        <span className="card-glyph">{meta.glyph(glyphSize)}</span>
+        <span className="card-glyph"><Face suit={card.suit} detail/></span>
         <span className="card-suit-name">{meta.label}</span>
       </div>
 
       <div className="card-caption">
-        {actionCaption}
+        <span className="sr-only">{actionCaption}</span>
+        <span aria-hidden="true">{card.suit==='whot'?'Wild':({1:'Hold on',2:'Pick 2',5:'Pick 3',8:'Skip',14:'Market'} as Record<number,string>)[card.value]??meta.label}</span>
       </div>
 
       <div className="card-corner card-corner-bottom">
         <strong>{valueLabel}</strong>
-        <span>{meta.glyph(cornerIconSize)}</span>
+        <span><Face suit={card.suit}/></span>
       </div>
     </div>
   )

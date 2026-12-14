@@ -1,3 +1,4 @@
+import { useAuthStore } from '../store/authStore'
 import { useState } from 'react'
 import { DashboardNavBar } from '../components/ui/DashboardNavBar'
 import { isSoundEnabled, setSoundEnabled, playUiSound } from '../lib/sound'
@@ -13,19 +14,21 @@ type SettingKey =
   | 'onlineStatus'
 
 export default function Settings() {
+  const user = useAuthStore(state=>state.user)
   const [activeTab, setActiveTab] = useState<'gameplay' | 'audio' | 'social'>('gameplay')
   const [settings, setSettings] = useState({
     turnTimer: false,
     soundEffects: isSoundEnabled(),
-    music: true,
-    invites: true,
+    music: false,
+    invites: false,
     roundResults: false,
-    friendActivity: true,
-    publicProfile: true,
-    onlineStatus: true,
+    friendActivity: false,
+    publicProfile: false,
+    onlineStatus: false,
   })
 
   const toggle = (key: SettingKey) => {
+    if (key !== 'soundEffects') return
     setSettings((value) => {
       const next = !value[key]
       if (key === 'soundEffects') {
@@ -65,57 +68,51 @@ export default function Settings() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-w-bg text-w-text flex flex-col justify-between select-none">
+    <div data-scene="Settings" className="mh-scene min-h-screen w-full bg-w-bg text-w-text flex flex-col justify-between select-none">
       {/* Desktop & Mobile Header Navigation */}
       <DashboardNavBar />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-24 lg:pb-8 flex flex-col gap-6">
-        
+
         {/* Header Hero Banner */}
-        <header className="game-panel ornate-frame rounded-[32px] border-2 border-[#7a4b2e]/25 bg-[linear-gradient(120deg,#fffdf6_0%,#ffe9bd_54%,#f8ce82_100%)] p-6 sm:p-8 shadow-[0_8px_0_rgba(122,75,46,.16),0_25px_55px_rgba(101,62,33,.16)] relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <header className="mh-cover game-panel ornate-frame rounded-[32px] border-2 border-[#7a4b2e]/25 bg-[linear-gradient(120deg,#fffdf6_0%,#ffe9bd_54%,#f8ce82_100%)] p-6 sm:p-8 shadow-[0_8px_0_rgba(122,75,46,.16),0_25px_55px_rgba(101,62,33,.16)] relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <img className="mh-illustration" alt="" src="/radio.svg"/>
           <div>
             <span className="text-[10px] sm:text-xs font-display font-black uppercase tracking-widest text-w-orange bg-w-orange/10 border border-w-orange/30 px-3 py-1 rounded-full">
-              Client Control Panel ⚙️
+              Client Control Panel ⚙
             </span>
             <h1 className="mt-2 font-display text-2xl sm:text-4xl font-black text-w-text">
               Preferences & <span className="text-w-orange">Settings</span>
             </h1>
             <p className="text-xs sm:text-sm text-w-text-2 mt-1">
-              Customize gameplay timers, Afrobeat audio SFX, and social matchmaking privacy.
+              Sound effects are saved on this device. Other preferences are unavailable here.
             </p>
           </div>
 
           <div className="flex gap-2 flex-shrink-0">
-            <span className="text-xs font-display font-bold text-w-success bg-w-success/10 border border-w-success/30 px-3.5 py-2 rounded-xl flex items-center gap-1.5">
-              <span>✓</span> Auto-saved to Cloud
-            </span>
+
           </div>
         </header>
 
         {/* Widescreen Responsive Layout Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          
+
           {/* Left Column: Account profile summary & categories (occupies 4 cols) */}
           <section className="col-span-1 lg:col-span-4 flex flex-col gap-5">
-            
+
             {/* User Profile Card */}
             <article className="rounded-3xl border border-w-border bg-gradient-to-br from-w-surface to-w-surface-2 p-5 shadow-tactile-md flex flex-col gap-4">
               <div className="flex items-center gap-3.5">
                 <div className="h-12 w-12 rounded-2xl border-2 border-w-orange bg-w-bg flex items-center justify-center font-display text-base font-black text-w-orange shadow-tactile-sm">
-                  MK
+                  {user?.username.slice(0,2).toUpperCase()}
                 </div>
                 <div>
-                  <h2 className="font-display text-base font-black text-w-text">Mkzay</h2>
-                  <p className="text-xs text-w-text-2 mt-0.5">mkzay@gmail.com</p>
+                  <h2 className="font-display text-base font-black text-w-text">{user?.username}</h2>
+                  <p className="text-xs text-w-text-2 mt-0.5">{user?.email}</p>
                 </div>
               </div>
 
-              <div className="flex justify-between items-center border-t border-w-border/50 pt-3 text-xs text-w-text-2">
-                <span className="font-medium">Account Tier:</span>
-                <span className="font-display font-black text-[10px] uppercase tracking-wider text-w-orange bg-w-orange/10 px-2.5 py-1 rounded-full border border-w-orange/30">
-                  PREMIUM MEMBER
-                </span>
-              </div>
+
             </article>
 
             {/* Category selection tabs */}
@@ -185,28 +182,31 @@ export default function Settings() {
                 return (
                   <article
                     key={item.key}
-                    onClick={() => toggle(item.key)}
-                    className="cursor-pointer rounded-2xl border border-w-border/60 bg-w-bg p-4 sm:p-5 flex items-center justify-between gap-4 hover:border-w-orange/40 transition-[colors,border-color]"
+                    className="rounded-2xl border border-w-border/60 bg-w-bg p-4 sm:p-5 flex items-center justify-between gap-4 hover:border-w-orange/40 transition-[colors,border-color]"
                   >
                     <div className="flex flex-col gap-1">
                       <h4 className="font-display text-xs sm:text-sm font-black text-w-text">
                         {item.label}
                       </h4>
-                      <p className="text-xs text-w-text-2 leading-relaxed">
-                        {item.desc}
+                      <p id={`setting-${item.key}-description`} className="text-xs text-w-text-2 leading-relaxed">
+                        {item.key === 'soundEffects' ? item.desc : item.key === 'turnTimer'
+                          ? 'Configured by the host in room setup, not an account preference.'
+                          : 'Unavailable: this preference is not supported in this client.'}
                       </p>
                     </div>
 
                     <button
                       type="button"
                       role="switch"
+                      disabled={item.key !== 'soundEffects'}
+                      aria-describedby={`setting-${item.key}-description`}
                       aria-checked={checked}
                       aria-label={`Toggle ${item.label}`}
                       onClick={(e) => {
                         e.stopPropagation()
                         toggle(item.key)
                       }}
-                      className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-[colors,box-shadow] duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-w-orange ${
+                      className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 rounded-full border-2 border-transparent transition-[colors,box-shadow] duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-w-orange ${
                         checked ? 'bg-w-orange' : 'bg-w-surface-2'
                       }`}
                     >
